@@ -1,0 +1,41 @@
+def show_menu():
+    print()
+    print("=== 技術課題管理システム ===")
+    print("1. 課題一覧")
+    print("2. 課題登録")
+    print("3. 課題検索")
+    print("4. 課題更新")
+    print("5. 課題削除")
+    print("6. 課題集計")
+    print("0. 終了")
+
+
+
+def main():
+    while True:
+        show_menu()
+        choice = input("メニューを選択してください >> ")
+
+        if choice == "1":
+            print("課題一覧を表示します。")
+        elif choice == "2":
+            print("課題を登録します")
+        elif choice == "3":
+            print("課題を検索します")
+        elif choice == "4":
+            print("課題を更新します。")
+        elif choice == "5":
+            print("課題を削除します。")
+        elif choice == "6":
+            print("課題の集計結果を表示します。")
+        elif choice == "0":
+            print("システムを終了します。")
+            break
+        else:
+            print("0～6の数字を入力してください。")
+
+
+if __name__ == "__main__":
+    main()
+
+
