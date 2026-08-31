@@ -1,4 +1,4 @@
-from issue_service import list_issues, register_issue
+from issue_service import list_issues, register_issue, search_issues, update_issue
 from storage import load_issues, save_issues
 
 
@@ -29,10 +29,11 @@ def main():
             save_issues(issues)
 
         elif choice == "3":
-            print("課題を検索します")
+            search_issues(issues)
 
         elif choice == "4":
-            print("課題を更新します。")
+            update_issue(issues)
+            save_issues(issues)
 
         elif choice == "5":
             print("課題を削除します。")
