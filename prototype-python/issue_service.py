@@ -1,13 +1,146 @@
 from datetime import datetime
 
-
+# [Tool] 課題IDを検索
 def find_issue_by_id(issues, issue_id):
     for issue in issues:
         if issue["id"] == issue_id:
             return issue
     return None
 
+# [Tool] 進捗バーで表示
+def create_progress_bar(progress):
+    total_blocks = 10
+    filled_blocks = progress * total_blocks // 100
+    empty_blocks = total_blocks - filled_blocks
 
+    return "█" * filled_blocks + "░" * empty_blocks
+
+# --- 課題登録 ---
+def register_issue(issues):
+    print()
+    print("--- 課題登録 ---")
+
+    # 登録するため、存在しているidを+1にして、next_idに宣言する。
+    next_id = max([issue["id"] for issue in issues], default=0) + 1
+
+    title = input("件名 >> ").strip()
+    customer = input("顧客名 >> ").strip()
+    product = input("製品・プロジェクト >> ").strip()
+    priority = input("優先度 (High / Medium / Low) >> ").strip().title()
+
+    # 進捗率を入力する
+    while True:
+        try:
+            progress = int(input("進捗率（0〜100） >> "))
+
+            if 0 <= progress <= 100:
+                break
+
+            print("0〜100の整数を入力してください。")
+
+        except ValueError:
+            print("0〜100の整数を入力してください。")
+
+    # Status状況 (Open / In Progress / Resolved)
+    if progress == 0:
+        status = "Open"
+    elif progress == 100:
+        status = "Resolved"
+    else:
+        status = "In Progress"
+
+    assignee = input("担当者 >> ").strip()
+    due_date = input("対応期限 (YYYY-MM-DD) >> ").strip()
+    description = input("課題内容 >> ").strip()
+
+    issue = {
+        "id": next_id,
+        "title": title,
+        "customer": customer,
+        "product": product,
+        "priority": priority,
+        "status": status,
+        "progress": progress,
+        "assignee": assignee,
+        "due_date": due_date,
+        "description": description,
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+    issues.append(issue)
+
+
+    print()
+    print(f"課題ID {next_id} を登録しました。")
+
+# --- 課題一覧 ---
+def list_issues(issues):
+    print()
+    print("--- 課題一覧 ---")
+
+    if not issues:
+        print("登録されている課題はありません。")
+        return
+
+    for issue in issues:
+        progress_bar = create_progress_bar(issue["progress"])
+        print()
+        print(
+            f'ID： {issue["id"]} | '
+            f'件名： {issue["title"]} | '
+            f'優先度： {issue["priority"]} | '
+            f'状況： {issue["status"]}'
+        )
+        print(
+            f'顧客： {issue["customer"]} | '
+            f'担当者： {issue["assignee"]} | '
+            f'期限： {issue["due_date"]}'
+        )
+        print(
+            f"進捗率： [{progress_bar}] "
+            f"{issue['progress']}%"
+        )
+
+# --- 課題検索 ---
+def search_issues(issues):
+    print()
+    print("--- 課題検索 ---")
+
+    if not issues:
+        print("登録されている課題はありません。")
+        return
+
+    # 検索キーワードを入力
+    keyword = input("検索キーワード >> ").strip().lower()
+
+    if keyword == "":
+        print("検索キーワードを入力してください。")
+        return
+
+    results = []
+
+    # 検索用の文字列を作成
+    for issue in issues:
+        target_text = (
+            issue["title"] + " " +
+            issue["customer"] + " " +
+            issue["product"] + " " +
+            issue["assignee"] + " " +
+            issue["description"]
+        ).lower()
+
+        if keyword in target_text:
+            results.append(issue)
+
+    if not results:
+        print("該当する課題はありません。")
+        return
+
+    print(f"該当件数： {len(results)} 件")
+    list_issues(results)
+
+# --- 課題更新 ---
 def update_issue(issues):
     print()
     print("--- 課題更新 ---")
@@ -23,6 +156,7 @@ def update_issue(issues):
         print("正しいIDを入力してください。")
         return
 
+    # issuesの中に対応するIDのissueをissueに入れる
     issue = find_issue_by_id(issues, issue_id)
 
     if issue is None:
@@ -86,130 +220,60 @@ def update_issue(issues):
         except ValueError:
             print("0〜100 の整数を入力してください。")
 
-def search_issues(issues):
+# --- 課題削除 ---
+def delete_issue(issues):
     print()
-    print("--- 課題検索 ---")
+    print("--- 課題削除 ---")
 
     if not issues:
         print("登録されている課題はありません。")
         return
 
-    keyword = input("検索キーワード >> ").strip().lower()
-
-    if keyword == "":
-        print("検索キーワードを入力してください。")
+    try:
+        issue_id = int(input("削除するID >> "))
+    except ValueError:
+        print("正しいIDを入力してください。")
         return
 
-    results = []
+    # issuesの中に対応するIDのissueをissueに入れる
+    issue = find_issue_by_id(issues, issue_id)
 
-    for issue in issues:
-        target_text = (
-            issue["title"] + " " +
-            issue["customer"] + " " +
-            issue["product"] + " " +
-            issue["assignee"] + " " +
-            issue["description"]
-        ).lower()
-
-        if keyword in target_text:
-            results.append(issue)
-
-    if not results:
-        print("該当する課題はありません。")
+    if issue is None:
+        print("指定された課題が見つかりません。")
         return
 
-    print(f"該当件数： {len(results)} 件")
-    list_issues(results)
+    print(f"削除対象：ID {issue['id']} / 件名 {issue['title']}")
 
+    confirm = input("本当に削除しますか？ (y/n) >> ").strip().lower()
+    if confirm != "y":
+        print("削除を中止しました。")
+        return
 
-def register_issue(issues):
+    issues.remove(issue)
+    print("課題を削除しました。")
+
+# --- 課題集計 ---
+def show_statistics(issues):
     print()
-    print("--- 課題登録 ---")
-
-    next_id = max([issue["id"] for issue in issues], default=0) + 1
-
-    title = input("件名 >> ").strip()
-    customer = input("顧客名 >> ").strip()
-    product = input("製品・プロジェクト >> ").strip()
-    priority = input("優先度 (High / Medium / Low) >> ").strip().title()
-
-    # Progress
-    while True:
-        try:
-            progress = int(input("進捗率（0〜100） >> "))
-
-            if 0 <= progress <= 100:
-                break
-
-            print("0〜100の整数を入力してください。")
-
-        except ValueError:
-            print("0〜100の整数を入力してください。")
-
-    # Status
-    if progress == 0:
-        status = "Open"
-    elif progress == 100:
-        status = "Resolved"
-    else:
-        status = "In Progress"
-
-    assignee = input("担当者 >> ").strip()
-    due_date = input("対応期限 (YYYY-MM-DD) >> ").strip()
-    description = input("課題内容 >> ").strip()
-
-    issue = {
-        "id": next_id,
-        "title": title,
-        "customer": customer,
-        "product": product,
-        "priority": priority,
-        "status": status,
-        "progress": progress,
-        "assignee": assignee,
-        "due_date": due_date,
-        "description": description,
-        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    }
-
-    issues.append(issue)
-
-
-    print()
-    print(f"課題ID {next_id} を登録しました。")
-
-
-def create_progress_bar(progress):
-    total_blocks = 10
-    filled_blocks = progress * total_blocks // 100
-    empty_blocks = total_blocks - filled_blocks
-
-    return "█" * filled_blocks + "░" * empty_blocks
-
-
-def list_issues(issues):
-    print()
-    print("--- 課題一覧 ---")
+    print("--- 課題集計 ---")
 
     if not issues:
         print("登録されている課題はありません。")
         return
 
-    for issue in issues:
-        progress_bar = create_progress_bar(issue["progress"])
-        print()
-        print(
-            f'ID： {issue["id"]} | '
-            f'件名： {issue["title"]} | '
-            f'優先度： {issue["priority"]} | '
-            f'状況： {issue["status"]}'
-        )
-        print(
-            f'顧客： {issue["customer"]} | '
-            f'担当者： {issue["assignee"]} | '
-            f'期限： {issue["due_date"]}'
-        )
-        print(
-            f"進捗率： [{progress_bar}] "
-            f"{issue['progress']}%"
-        )
+    total = len(issues)
+    open_count = sum(1 for issue in issues if issue["status"] == "Open")
+    in_progress_count = sum(1 for issue in issues if issue["status"] == "In Progress")
+    resolved_count = sum(1 for issue in issues if issue["status"] == "Resolved")
+
+    high_count = sum(1 for issue in issues if issue["priority"] == "High")
+    medium_count = sum(1 for issue in issues if issue["priority"] == "Medium")
+    low_count = sum(1 for issue in issues if issue["priority"] == "Low")
+
+    print(f"総件数： {total}")
+    print(f"Open： {open_count}")
+    print(f"In Progress： {in_progress_count}")
+    print(f"Resolved： {resolved_count}")
+    print(f"High： {high_count}")
+    print(f"Medium： {medium_count}")
+    print(f"Low： {low_count}")
