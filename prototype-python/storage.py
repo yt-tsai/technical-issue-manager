@@ -13,9 +13,16 @@ def load_issues():
         for issue in issues:
             if "comments" not in issue:
                 issue["comments"] = []
+                
             if "updated_at" not in issue:
                 issue["updated_at"] = issue.get("created_at", "")
-                
+
+                for idx, comment in enumerate(issue["comments"], start=1):
+                    if "comment_id" not in comment:
+                        comment["comment_id"] = idx
+                    if "reply_to" not in comment:
+                        comment["reply_to"] = None
+
         return issues
 
     except FileNotFoundError:

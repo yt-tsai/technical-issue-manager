@@ -78,7 +78,7 @@ def register_issue(issues):
 # --- 課題一覧 ---
 def list_issues(issues):
     print()
-    print("--- 課題一覧 ---")
+    print("--- ↓課題一覧↓ ---")
 
     if not issues:
         print("登録されている課題はありません。")
@@ -89,8 +89,8 @@ def list_issues(issues):
         comment_count = len(issue.get("comments", []))
 
         print()
+        print(f'【 ID：{issue["id"]} 】')
         print(
-            f'ID： {issue["id"]} | '
             f'件名： {issue["title"]} | '
             f'顧客： {issue["customer"]} | '
         )
@@ -106,14 +106,20 @@ def list_issues(issues):
             f'期限： {issue["due_date"]}'
         )
         print(
+            f'課題内容： {issue["description"]}'
+        )
+        print(
             f'コメント数： {comment_count} | '
             f'更新日時： {issue.get("updated_at", issue.get("created_at", ""))}'
             )
-        
         print(
             f'進捗率： [{progress_bar}] '
             f'{issue["progress"]}%'
         )
+
+    print()
+    print("--- ↑課題一覧↑ ---")
+    print()
 
 # --- 課題検索 ---
 def search_issues(issues):
@@ -317,6 +323,14 @@ def add_comment_to_issue(issues):
 
     print(f"対象課題：ID {issue['id']} / 件名 {issue['title']}")
 
+    if issue["comments"]:
+        print()
+        print("既存コメント一覧：")
+        for comment in issue["comments"]:
+            reply_text = f" -> reply to #{comment['reply_to']}" if comment.get("reply_to") else ""
+
+            print(f"#{comment['comment_id']} {comment['author']}: {comment['content']} {reply_text}")
+
     author = input("投稿者名 >> ").strip()
     to_user = input(f"To [{issue['assignee']}] >> ").strip()
     if to_user == "":
@@ -328,13 +342,32 @@ def add_comment_to_issue(issues):
     else:
         cc_list = [name.strip() for name in cc_input.split(",") if name.strip() != ""]
 
+    reply_input = input("返信するコメント番号 (Enterで新規コメント) >> ").strip()
+
+    if reply_input == "":
+        reply_to = None
+    else:
+        try:
+            reply_to = int(reply_input)
+        except ValueError:
+            print("正しい番号を入力してください。")
+            return
+
+        if not any(comment["comment_id"] == reply_to for comment in issue["comments"]):
+            print("指定されたコメント番号が見つかりません。")
+            return
+
     content = input("コメント内容 >> ").strip()
 
     if content == "":
         print("コメント内容を入力してください。")
         return
 
+    next_comment_id = max((comment.get("comment_id", 0) for comment in issue["comments"]), default=0) + 1
+
     comment = {
+        "comment_id": next_comment_id,
+        "reply_to": reply_to,
         "author": author,
         "to": to_user,
         "cc": cc_list,
@@ -390,7 +423,11 @@ def show_issue_detail(issues):
 
     for i, comment in enumerate(issue["comments"], start=1):
         print()
-        print(f"{i}.")
+        print(f"#{comment.get('comment_id', i)}")
+
+        if comment.get("reply_to") is not None:
+            print(f"返信元： #{comment['reply_to']}")
+
         print(f"投稿者： {comment['author']}")
         print(f"To： {comment['to']}")
         print(f"CC： {', '.join(comment['cc']) if comment['cc'] else 'なし'}")
