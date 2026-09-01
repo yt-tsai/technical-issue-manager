@@ -1,67 +1,94 @@
 [
-    {
-        "id": 1,
-        "title": "Customer login bug",
-        "customer": "ABC Corp",
-        "product": "Web Portal",
-        "priority": "High",
-        "status": "In Progress",
-        "progress": 40,
-        "assignee": "Peter",
-        "due_date": "2026-09-05",
-        "description": "Login fails when using special characters in password.",
-        "created_at": "2026-08-31 09:00:00"
-    },
-    {
-        "id": 2,
-        "title": "Data export request",
-        "customer": "XYZ Ltd",
-        "product": "Admin Dashboard",
-        "priority": "Medium",
-        "status": "Open",
-        "progress": 0,
-        "assignee": "Mika",
-        "due_date": "2026-09-08",
-        "description": "Need CSV export for monthly report.",
-        "created_at": "2026-08-31 09:10:00"
-    },
-    {
-        "id": 3,
-        "title": "UI alignment issue",
-        "customer": "IT School",
-        "product": "Student Portal",
-        "priority": "Low",
-        "status": "Resolved",
-        "progress": 100,
-        "assignee": "Ken",
-        "due_date": "2026-09-01",
-        "description": "Button alignment is slightly off on mobile view.",
-        "created_at": "2026-08-31 09:20:00"
-    },
-    {
-        "id": 4,
-        "title": "API response delay",
-        "customer": "Sunrise Trading",
-        "product": "Order System",
-        "priority": "High",
-        "status": "In Progress",
-        "progress": 65,
-        "assignee": "Peter",
-        "due_date": "2026-09-10",
-        "description": "Order list API takes too long during peak hours.",
-        "created_at": "2026-08-31 09:30:00"
-    },
-    {
-        "id": 5,
-        "title": "Incorrect total amount",
-        "customer": "Blue Ocean",
-        "product": "Billing System",
-        "priority": "High",
-        "status": "Open",
-        "progress": 0,
-        "assignee": "Yuki",
-        "due_date": "2026-09-12",
-        "description": "Invoice total is calculated incorrectly for tax included items.",
-        "created_at": "2026-08-31 09:40:00"
-    }
+  {
+    "id": 1,
+    "title": "Customer login bug",
+    "customer": "ABC Corp",
+    "product": "Web Portal",
+    "priority": "High",
+    "status": "In Progress",
+    "progress": 40,
+    "assignee": "Peter",
+    "due_date": "2026-09-05",
+    "description": "Login fails when using special characters in password.",
+    "created_at": "2026-08-31 09:00:00",
+    "comments": [
+      {
+        "author": "PP-admin",
+        "to": "Peter",
+        "cc": [
+          "Mika",
+          "Marina"
+        ],
+        "content": "Please check price again.",
+        "created_at": "2026-09-01 13:24:56"
+      },
+      {
+        "author": "Peter",
+        "to": "PP-admin",
+        "cc": [
+          "Mika",
+          "Marina"
+        ],
+        "content": "I double confirmed the price, it's not problem.",
+        "created_at": "2026-09-01 13:29:45"
+      }
+    ],
+    "updated_at": "2026-09-01 13:29:45"
+  },
+  {
+    "id": 2,
+    "title": "Data export request",
+    "customer": "XYZ Ltd",
+    "product": "Admin Dashboard",
+    "priority": "Medium",
+    "status": "Open",
+    "progress": 0,
+    "assignee": "Mika",
+    "due_date": "2026-09-08",
+    "description": "Need CSV export for monthly report.",
+    "created_at": "2026-08-31 09:10:00",
+    "comments": []
+  },
+  {
+    "id": 3,
+    "title": "UI alignment issue",
+    "customer": "IT School",
+    "product": "Student Portal",
+    "priority": "Low",
+    "status": "Resolved",
+    "progress": 100,
+    "assignee": "Ken",
+    "due_date": "2026-09-01",
+    "description": "Button alignment is slightly off on mobile view.",
+    "created_at": "2026-08-31 09:20:00",
+    "comments": []
+  },
+  {
+    "id": 4,
+    "title": "API response delay",
+    "customer": "Sunrise Trading",
+    "product": "Order System",
+    "priority": "High",
+    "status": "In Progress",
+    "progress": 65,
+    "assignee": "Peter",
+    "due_date": "2026-09-10",
+    "description": "Order list API takes too long during peak hours.",
+    "created_at": "2026-08-31 09:30:00",
+    "comments": []
+  },
+  {
+    "id": 5,
+    "title": "Incorrect total amount",
+    "customer": "Blue Ocean",
+    "product": "Billing System",
+    "priority": "High",
+    "status": "Open",
+    "progress": 0,
+    "assignee": "Yuki",
+    "due_date": "2026-09-12",
+    "description": "Invoice total is calculated incorrectly for tax included items.",
+    "created_at": "2026-08-31 09:40:00",
+    "comments": []
+  }
 ]

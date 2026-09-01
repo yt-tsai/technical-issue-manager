@@ -64,6 +64,7 @@ def register_issue(issues):
         "assignee": assignee,
         "due_date": due_date,
         "description": description,
+        "comments": [],
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }
@@ -85,21 +86,33 @@ def list_issues(issues):
 
     for issue in issues:
         progress_bar = create_progress_bar(issue["progress"])
+        comment_count = len(issue.get("comments", []))
+
         print()
         print(
             f'ID： {issue["id"]} | '
             f'件名： {issue["title"]} | '
-            f'優先度： {issue["priority"]} | '
+            f'顧客： {issue["customer"]} | '
+        )
+        print(
+            f'製品・プロジェクト： {issue["product"]} | '
+        )
+        print(
+            f'担当者： {issue["assignee"]} | '
             f'状況： {issue["status"]}'
         )
         print(
-            f'顧客： {issue["customer"]} | '
-            f'担当者： {issue["assignee"]} | '
+            f'優先度： {issue["priority"]} | '
             f'期限： {issue["due_date"]}'
         )
         print(
-            f"進捗率： [{progress_bar}] "
-            f"{issue['progress']}%"
+            f'コメント数： {comment_count} | '
+            f'更新日時： {issue.get("updated_at", issue.get("created_at", ""))}'
+            )
+        
+        print(
+            f'進捗率： [{progress_bar}] '
+            f'{issue["progress"]}%'
         )
 
 # --- 課題検索 ---
@@ -126,7 +139,10 @@ def search_issues(issues):
             issue["title"] + " " +
             issue["customer"] + " " +
             issue["product"] + " " +
+            issue["priority"] + " " +
+            issue["status"] + " " +
             issue["assignee"] + " " +
+            issue["due_date"] + " " +
             issue["description"]
         ).lower()
 
@@ -277,3 +293,106 @@ def show_statistics(issues):
     print(f"High： {high_count}")
     print(f"Medium： {medium_count}")
     print(f"Low： {low_count}")
+
+# --- 課題コメント追加 ---
+def add_comment_to_issue(issues):
+    print()
+    print("--- 課題コメント追加 ---")
+
+    if not issues:
+        print("登録されている課題はありません。")
+        return
+
+    try:
+        issue_id = int(input("コメントを追加する課題ID >> "))
+    except ValueError:
+        print("正しいIDを入力してください。")
+        return
+
+    issue = find_issue_by_id(issues, issue_id)
+
+    if issue is None:
+        print("指定された課題が見つかりません。")
+        return
+
+    print(f"対象課題：ID {issue['id']} / 件名 {issue['title']}")
+
+    author = input("投稿者名 >> ").strip()
+    to_user = input(f"To [{issue['assignee']}] >> ").strip()
+    if to_user == "":
+        to_user = issue["assignee"]
+
+    cc_input = input("CC (カンマ区切りで複数可) >> ").strip()
+    if cc_input == "":
+        cc_list = []
+    else:
+        cc_list = [name.strip() for name in cc_input.split(",") if name.strip() != ""]
+
+    content = input("コメント内容 >> ").strip()
+
+    if content == "":
+        print("コメント内容を入力してください。")
+        return
+
+    comment = {
+        "author": author,
+        "to": to_user,
+        "cc": cc_list,
+        "content": content,
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+    issue["comments"].append(comment)
+    issue["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print("コメントを追加しました。")
+
+
+def show_issue_detail(issues):
+    print()
+    print("--- 課題詳細 ---")
+
+    if not issues:
+        print("登録されている課題はありません。")
+        return
+
+    try:
+        issue_id = int(input("詳細を表示する課題ID >> "))
+    except ValueError:
+        print("正しいIDを入力してください。")
+        return
+
+    issue = find_issue_by_id(issues, issue_id)
+
+    if issue is None:
+        print("指定された課題が見つかりません。")
+        return
+
+    print()
+    print(f"ID： {issue['id']}")
+    print(f"件名： {issue['title']}")
+    print(f"顧客名： {issue['customer']}")
+    print(f"製品・プロジェクト： {issue['product']}")
+    print(f"優先度： {issue['priority']}")
+    print(f"状況： {issue['status']}")
+    print(f"進捗率： {issue['progress']}%")
+    print(f"担当者： {issue['assignee']}")
+    print(f"期限： {issue['due_date']}")
+    print(f"課題内容： {issue['description']}")
+    print(f"作成日時： {issue['created_at']}")
+    print(f"更新日時： {issue['updated_at']}")
+
+    print()
+    print("--- コメント履歴 ---")
+
+    if not issue["comments"]:
+        print("コメントはまだありません。")
+        return
+
+    for i, comment in enumerate(issue["comments"], start=1):
+        print()
+        print(f"{i}.")
+        print(f"投稿者： {comment['author']}")
+        print(f"To： {comment['to']}")
+        print(f"CC： {', '.join(comment['cc']) if comment['cc'] else 'なし'}")
+        print(f"内容： {comment['content']}")
+        print(f"日時： {comment['created_at']}")
